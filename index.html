@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pocketa skener bločkov</title>
+<meta name="theme-color" content="#0f8f7a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="wrap">
+  <header><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#0f8f7a"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8.5l2.4 4.2h5.2L25 8.5z"/><path d="M16.5 12.7C11 16 8.5 20.5 8.5 25.5c0 4.6 3.6 6.8 11.5 6.8s11.5-2.2 11.5-6.8c0-5-2.5-9.5-8-12.8"/></g><text x="20" y="29.2" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff" font-family="DM Sans,Arial,sans-serif">€</text></svg>
+  <h1>Pocketa skener<small>bločky z eKasy po položkách</small></h1></header>
+
+  <section class="card" id="scanCard">
+    <video id="cam" playsinline muted hidden></video>
+    <div id="msg" class="hint">Namier kameru na QR kód na bločku.</div>
+    <div class="row">
+      <button class="btn" id="start">Skenovať kamerou</button>
+      <label class="btn ghost">Z fotky<input type="file" id="file" accept="image/*" hidden></label>
+    </div>
+    <details><summary>Zadať kód ručne</summary>
+      <div class="row"><input id="manual" placeholder="O-0123ABCD…" autocomplete="off"><button class="btn sm" id="manualGo">Načítať</button></div></details>
+  </section>
+
+  <section id="cur"></section>
+
+  <section class="card"><div class="head"><h2>Moje bločky</h2><span class="pill" id="cnt"></span></div>
+    <div class="row"><button class="btn" id="copyNew">Kopírovať nové pre Pocketu</button><button class="btn ghost sm" id="copyAll">Všetky</button></div>
+    <p class="hint">Skopírovaný text vlož v Pockete v záložke Import, v časti „Bločky".</p>
+    <div id="list"></div></section>
+</div>
+<div id="toast"></div>
+<script src="jsQR.js"></script>
+<script src="app.js"></script>
+</body></html>
