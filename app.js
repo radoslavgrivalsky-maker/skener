@@ -7,7 +7,7 @@
   const KEY = 'pocketa_blocky_v1';
 
   // Obálky ako v Pockete (id musí sedieť s Pocketou)
-  const CATS = [['dom', 'Dom: stavba (mimo rozpočtu)'], ['potraviny', 'Potraviny'], ['drogeria', 'Drogéria a domácnosť'], ['doprava', 'Cestovanie (nafta, parkovné)'], ['auto', 'Auto: servis a opravy'], ['deti', 'Deti'], ['zdravie', 'Zdravie a lekáreň'], ['vzdelavanie', 'Vzdelávanie a kurzy'], ['oblecenie', 'Oblečenie'], ['starostlivost', 'Kaderníčka a krása'], ['restauracie', 'Reštaurácie a kaviarne'], ['volny', 'Voľný čas a zábava'], ['predplatne', 'Predplatné a aplikácie'], ['nakupy', 'Online nákupy a veci'], ['zariadenie', 'Zariadenie domu'], ['biznis', 'Výdavky na podnikanie'], ['sviatky', 'Darčeky a sviatky'], ['ostatne', 'Ostatné']];
+  const CATS = [['dom', 'Dom (mimo rozpočtu)'], ['potraviny', 'Potraviny'], ['drogeria', 'Drogéria a domácnosť'], ['doprava', 'Cestovanie (nafta, parkovné)'], ['auto', 'Auto: servis a opravy'], ['deti', 'Deti'], ['zdravie', 'Zdravie a lekáreň'], ['vzdelavanie', 'Vzdelávanie a kurzy'], ['oblecenie', 'Oblečenie'], ['starostlivost', 'Kaderníčka a krása'], ['restauracie', 'Reštaurácie a kaviarne'], ['volny', 'Voľný čas a zábava'], ['predplatne', 'Predplatné a aplikácie'], ['nakupy', 'Online nákupy a veci'], ['zariadenie', 'Zariadenie domu'], ['biznis', 'Výdavky na podnikanie'], ['sviatky', 'Darčeky a sviatky'], ['ostatne', 'Ostatné']];
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const STORE = [[/lidl|tesco|billa|kaufland|coop|jednota|fresh|terno|potraviny|pekaren|pekar|mäso|maso|mlyn|cukrar|zeleninar|ovocie/, 'potraviny'], [/dm drog|teta|drogeri|rossmann/, 'drogeria'], [/lekaren|benu|dr\.? ?max|apotek|optik/, 'zdravie'], [/slovnaft|omv|shell|benzin|mol |tank|ea?s? gas|orlen/, 'doprava'], [/h&m|kik|ccc|deichmann|answear|zara|reserved|sinsay|pepco|textil/, 'oblecenie'], [/restaur|bistro|pizz|kaviar|cafe|kebab|mcdonald|kfc|pub\b|bufet|cukrar/, 'restauracie'], [/hornbach|\bobi\b|castorama|bauhaus|stavebniny|garbiar|vrabcek|merkury|mountfield|ts farby|farby|elektro|elhard|kolejak|megabet|ferona|bricolage|stavmat|sanitino|aquaterm/, 'dom'], [/jysk|ikea/, 'zariadenie'], [/decathlon|sport|kino|bowling|bazen|aquapark|hracky|toys|ticket/, 'volny']];
   const ITEM = [
@@ -65,7 +65,7 @@
   function setMode(m) {
     mode = m; localStorage.setItem('pocketa_mode', m);
     $('mDom').className = 'btn' + (m === 'dom' ? '' : ' ghost'); $('mHome').className = 'btn' + (m === 'home' ? '' : ' ghost');
-    $('mHint').textContent = m === 'dom' ? 'Všetko, čo naskenuješ, ide na stavbu domu (mimo rozpočtu).' : 'Bločky idú do rodinného rozpočtu. Stavebné veci skener spozná sám.';
+    $('mHint').textContent = m === 'dom' ? 'Všetko, čo naskenuješ, ide do Domu (mimo rozpočtu).' : 'Bločky idú do rodinného rozpočtu. Veci na dom skener spozná sám.';
   }
   $('mDom').onclick = () => setMode('dom'); $('mHome').onclick = () => setMode('home'); setMode(mode);
   async function load(id, fromCam) {
@@ -89,7 +89,7 @@
     const opts = sel => CATS.map(([id, n]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
     $('cur').innerHTML = `<div class="card"><div class="head"><h2>${esc(cur.store)}</h2><span class="pill">${cur.d.split('-').reverse().join('. ')}</span></div>
       ${cur.items.map((x, i) => `<div class="it"><span class="n">${esc(x.n)}${x.q !== 1 ? ` <small>× ${x.q}</small>` : ''}</span><span class="a">${eur(x.a)}</span><select data-i="${i}">${opts(x.cat)}</select></div>`).join('')}
-      <div class="row"><button class="btn ghost sm" id="allDom">Celý bloček = stavba</button><button class="btn ghost sm" id="allHome">Celý bloček = domácnosť</button></div>
+      <div class="row"><button class="btn ghost sm" id="allDom">Celý bloček = Dom</button><button class="btn ghost sm" id="allHome">Celý bloček = domácnosť</button></div>
       <div class="tot"><span>Spolu</span><span>${eur(cur.total)}</span></div>
       ${cur.sumOk ? '' : `<p class="bad">Súčet položiek (${eur(cur.items.reduce((t, x) => t + x.a, 0))}) sa nezhoduje so sumou bločku. Skontroluj to.</p>`}
       <div class="row"><button class="btn" id="saveCur">Hotovo</button><button class="btn ghost" id="dropCur">Zahodiť</button></div></div>`;
