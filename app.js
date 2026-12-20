@@ -80,7 +80,7 @@
     cur = build(j.receipt);
     if (mode === 'dom') cur.items.forEach(x => { x.cat = 'dom'; });
     cur.exported = false; db.unshift(cur); save(); renderList(); showCur();
-    msg('Bloček uložený. Skopíruj ho tlačidlom dolu a vlož v Pockete.', 'ok'); toast('Uložené');
+    msg('Uložené: ' + cur.store + ', ' + eur(cur.total) + '. Skopíruj ich dolu a vlož v Pockete.', 'ok'); toast('Uložené');
     if (fromCam) setTimeout(() => { if (!stream) startCam(); }, 1500);
   }
 
@@ -98,7 +98,6 @@
     $('allDom').onclick = () => setAll('dom'); $('allHome').onclick = () => setAll('drogeria');
     $('saveCur').onclick = () => { cur.exported = false; save(); cur = null; showCur(); renderList(); toast('Zmeny uložené'); };
     $('dropCur').onclick = () => { db = db.filter(x => x.id !== cur.id); save(); renderList(); cur = null; showCur(); msg('Namier kameru na QR kód na bločku.'); };
-    $('cur').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function renderList() {
