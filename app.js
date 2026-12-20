@@ -82,10 +82,10 @@
       <div class="tot"><span>Spolu</span><span>${eur(cur.total)}</span></div>
       ${cur.sumOk ? '' : `<p class="bad">Súčet položiek (${eur(cur.items.reduce((t, x) => t + x.a, 0))}) sa nezhoduje so sumou bločku. Skontroluj to.</p>`}
       <div class="row"><button class="btn" id="saveCur">Uložiť bloček</button><button class="btn ghost" id="dropCur">Zahodiť</button></div></div>`;
-    $('cur').querySelectorAll('select').forEach(s => s.onchange = () => { cur.items[+s.dataset.i].cat = s.value; });
-    const setAll = c => { cur.items.forEach(x => { x.cat = c; }); showCur(); };
+    $('cur').querySelectorAll('select').forEach(s => s.onchange = () => { cur.items[+s.dataset.i].cat = s.value; cur.exported = false; });
+    const setAll = c => { cur.items.forEach(x => { x.cat = c; }); cur.exported = false; showCur(); };
     $('allDom').onclick = () => setAll('dom'); $('allHome').onclick = () => setAll('drogeria');
-    $('saveCur').onclick = () => { if (!db.some(x => x.id === cur.id)) db.unshift(cur); save(); cur = null; showCur(); renderList(); msg('Uložené. Namier na ďalší bloček.'); toast('Bloček uložený'); };
+    $('saveCur').onclick = () => { if (!db.some(x => x.id === cur.id)) db.unshift(cur); cur.exported = false; save(); cur = null; showCur(); renderList(); msg('Uložené. Namier na ďalší bloček.'); toast('Bloček uložený'); };
     $('dropCur').onclick = () => { cur = null; showCur(); msg('Namier kameru na QR kód na bločku.'); };
     $('cur').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
