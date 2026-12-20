@@ -61,7 +61,14 @@
     return { id: r.receiptId, d: iso(parseDate(r)), store, total, items, sumOk: Math.abs(sum(items) - total) <= 0.02, exported: false };
   }
 
-  async function load(id) {
+  let mode = localStorage.getItem('pocketa_mode') || 'home';
+  function setMode(m) {
+    mode = m; localStorage.setItem('pocketa_mode', m);
+    $('mDom').className = 'btn' + (m === 'dom' ? '' : ' ghost'); $('mHome').className = 'btn' + (m === 'home' ? '' : ' ghost');
+    $('mHint').textContent = m === 'dom' ? 'Všetko, čo naskenuješ, ide na stavbu domu (mimo rozpočtu).' : 'Bločky idú do rodinného rozpočtu. Stavebné veci skener spozná sám.';
+  }
+  $('mDom').onclick = () => setMode('dom'); $('mHome').onclick = () => setMode('home'); setMode(mode);
+  async function load(id, fromCam) {
     if (db.some(x => x.id === id)) { cur = db.find(x => x.id === id); msg('Tento bloček už máš uložený.', 'ok'); showCur(); return; }
     msg('Sťahujem bloček z eKasy…');
     let j;
@@ -70,7 +77,11 @@
       j = await res.json();
     } catch (e) { msg('Nepodarilo sa pripojiť k eKase. Skontroluj internet a skús znova.', 'bad'); return; }
     if (!j || !j.receipt) { msg('Bloček sa v eKase nenašiel. Môže byť veľmi čerstvý (skús o chvíľu) alebo nejde o bloček z eKasy.', 'bad'); return; }
-    cur = build(j.receipt); showCur(); msg('Bloček načítaný. Skontroluj obálky a ulož.', 'ok');
+    cur = build(j.receipt);
+    if (mode === 'dom') cur.items.forEach(x => { x.cat = 'dom'; });
+    cur.exported = false; db.unshift(cur); save(); renderList(); showCur();
+    msg('Bloček uložený. Skopíruj ho tlačidlom dolu a vlož v Pockete.', 'ok'); toast('Uložené');
+    if (fromCam) setTimeout(() => { if (!stream) startCam(); }, 1500);
   }
 
   function showCur() {
@@ -81,12 +92,12 @@
       <div class="row"><button class="btn ghost sm" id="allDom">Celý bloček = stavba</button><button class="btn ghost sm" id="allHome">Celý bloček = domácnosť</button></div>
       <div class="tot"><span>Spolu</span><span>${eur(cur.total)}</span></div>
       ${cur.sumOk ? '' : `<p class="bad">Súčet položiek (${eur(cur.items.reduce((t, x) => t + x.a, 0))}) sa nezhoduje so sumou bločku. Skontroluj to.</p>`}
-      <div class="row"><button class="btn" id="saveCur">Uložiť bloček</button><button class="btn ghost" id="dropCur">Zahodiť</button></div></div>`;
-    $('cur').querySelectorAll('select').forEach(s => s.onchange = () => { cur.items[+s.dataset.i].cat = s.value; cur.exported = false; });
-    const setAll = c => { cur.items.forEach(x => { x.cat = c; }); cur.exported = false; showCur(); };
+      <div class="row"><button class="btn" id="saveCur">Hotovo</button><button class="btn ghost" id="dropCur">Zahodiť</button></div></div>`;
+    $('cur').querySelectorAll('select').forEach(s => s.onchange = () => { cur.items[+s.dataset.i].cat = s.value; cur.exported = false; save(); renderList(); });
+    const setAll = c => { cur.items.forEach(x => { x.cat = c; }); cur.exported = false; save(); renderList(); showCur(); };
     $('allDom').onclick = () => setAll('dom'); $('allHome').onclick = () => setAll('drogeria');
-    $('saveCur').onclick = () => { if (!db.some(x => x.id === cur.id)) db.unshift(cur); cur.exported = false; save(); cur = null; showCur(); renderList(); msg('Uložené. Namier na ďalší bloček.'); toast('Bloček uložený'); };
-    $('dropCur').onclick = () => { cur = null; showCur(); msg('Namier kameru na QR kód na bločku.'); };
+    $('saveCur').onclick = () => { cur.exported = false; save(); cur = null; showCur(); renderList(); toast('Zmeny uložené'); };
+    $('dropCur').onclick = () => { db = db.filter(x => x.id !== cur.id); save(); renderList(); cur = null; showCur(); msg('Namier kameru na QR kód na bločku.'); };
     $('cur').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -100,9 +111,11 @@
     const rows = db.filter(x => all || !x.exported);
     if (!rows.length) { toast('Nie sú žiadne nové bločky.'); return; }
     const text = 'POCKETA-BLOCKY:' + JSON.stringify(rows.map(({ id, d, store, total, items }) => ({ id, d, store, total, items: items.map(i => ({ n: i.n, q: i.q, a: i.a, c: i.cat })) })));
-    try { await navigator.clipboard.writeText(text); } catch {
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove();
     }
+    if (!ok) { toast('Kopírovanie zlyhalo. Skús znova.'); return; }
     rows.forEach(x => { x.exported = true; }); save(); renderList(); toast(`Skopírovaných ${rows.length} bločkov. Vlož ich v Pockete.`);
   }
   $('copyNew').onclick = () => copy(false); $('copyAll').onclick = () => copy(true);
@@ -121,7 +134,7 @@
         const w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 720 / Math.max(w, h)); c.width = w * k; c.height = h * k; x.drawImage(v, 0, 0, c.width, c.height);
         const r = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
         const id = r && extractId(r.data);
-        if (id) { busy = true; stopCam(); if (navigator.vibrate) navigator.vibrate(60); load(id).finally(() => { busy = false; }); return; }
+        if (id) { busy = true; stopCam(); if (navigator.vibrate) navigator.vibrate(60); load(id, true).finally(() => { busy = false; }); return; }
         if (r && !id) msg('QR kód sa našiel, ale nie je z eKasy.', 'bad');
       }
       raf = requestAnimationFrame(tick);
