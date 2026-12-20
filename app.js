@@ -64,7 +64,7 @@
   let mode = localStorage.getItem('pocketa_mode') || 'home';
   function setMode(m) {
     mode = m; localStorage.setItem('pocketa_mode', m);
-    $('mDom').className = 'btn' + (m === 'dom' ? '' : ' ghost'); $('mHome').className = 'btn' + (m === 'home' ? '' : ' ghost');
+    $('mDom').classList.toggle('on', m === 'dom'); $('mHome').classList.toggle('on', m === 'home');
     $('mHint').textContent = m === 'dom' ? 'Všetko, čo naskenuješ, ide do Domu (mimo rozpočtu).' : 'Bločky idú do rodinného rozpočtu. Veci na dom skener spozná sám.';
   }
   $('mDom').onclick = () => setMode('dom'); $('mHome').onclick = () => setMode('home'); setMode(mode);
