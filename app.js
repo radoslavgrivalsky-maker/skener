@@ -78,10 +78,13 @@
     const opts = sel => CATS.map(([id, n]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
     $('cur').innerHTML = `<div class="card"><div class="head"><h2>${esc(cur.store)}</h2><span class="pill">${cur.d.split('-').reverse().join('. ')}</span></div>
       ${cur.items.map((x, i) => `<div class="it"><span class="n">${esc(x.n)}${x.q !== 1 ? ` <small>× ${x.q}</small>` : ''}</span><span class="a">${eur(x.a)}</span><select data-i="${i}">${opts(x.cat)}</select></div>`).join('')}
+      <div class="row"><button class="btn ghost sm" id="allDom">Celý bloček = stavba</button><button class="btn ghost sm" id="allHome">Celý bloček = domácnosť</button></div>
       <div class="tot"><span>Spolu</span><span>${eur(cur.total)}</span></div>
       ${cur.sumOk ? '' : `<p class="bad">Súčet položiek (${eur(cur.items.reduce((t, x) => t + x.a, 0))}) sa nezhoduje so sumou bločku. Skontroluj to.</p>`}
       <div class="row"><button class="btn" id="saveCur">Uložiť bloček</button><button class="btn ghost" id="dropCur">Zahodiť</button></div></div>`;
     $('cur').querySelectorAll('select').forEach(s => s.onchange = () => { cur.items[+s.dataset.i].cat = s.value; });
+    const setAll = c => { cur.items.forEach(x => { x.cat = c; }); showCur(); };
+    $('allDom').onclick = () => setAll('dom'); $('allHome').onclick = () => setAll('drogeria');
     $('saveCur').onclick = () => { if (!db.some(x => x.id === cur.id)) db.unshift(cur); save(); cur = null; showCur(); renderList(); msg('Uložené. Namier na ďalší bloček.'); toast('Bloček uložený'); };
     $('dropCur').onclick = () => { cur = null; showCur(); msg('Namier kameru na QR kód na bločku.'); };
     $('cur').scrollIntoView({ behavior: 'smooth', block: 'start' });
