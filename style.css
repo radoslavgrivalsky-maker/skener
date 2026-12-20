@@ -20,3 +20,6 @@ details{margin-top:12px}summary{color:var(--mute);font-size:13px;cursor:pointer}
 .mode{border:2px solid transparent;border-radius:16px;padding:16px 8px;font-weight:700;font-size:18px;font-family:inherit;cursor:pointer;min-height:56px}
 .mode.home{background:#e3f4f0;color:#0b6f5f;border-color:#bfe3da}.mode.home.on{background:#0f8f7a;color:#fff;border-color:#0f8f7a}
 .mode.dom{background:#fdeedd;color:#a85a0c;border-color:#f3d3ad}.mode.dom.on{background:#e8830f;color:#fff;border-color:#e8830f}
+
+.oed{display:grid;grid-template-columns:1fr 150px;gap:8px;margin-bottom:10px}.oit{display:grid;grid-template-columns:1fr 84px 40px;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line,#e1eae7)}.oit select{grid-column:1/4}
+.oed input,.oit input{width:100%;min-width:0;padding:11px 12px;border:0;border-radius:12px;background:#eef3f1;font:inherit;font-size:15px;color:inherit}.oit .oa{text-align:right}.oit .odel{padding:0;font-size:20px}
