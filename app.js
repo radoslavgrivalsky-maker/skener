@@ -175,16 +175,17 @@
   }
   async function copy(all) {
     const rows = db.filter(x => all || !x.exported);
-    if (!rows.length) { toast('Nie sú žiadne nové bločky.'); return; }
+    if (!rows.length) { toast('Nie sú žiadne nové bločky.'); return false; }
     const text = 'POCKETA-BLOCKY:' + JSON.stringify(rows.map(({ id, d, store, total, items }) => ({ id, d, store, total, items: items.map(i => ({ n: i.n, q: i.q, a: i.a, c: i.cat })) })));
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch {
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch {} ta.remove();
     }
-    if (!ok) { toast('Kopírovanie zlyhalo. Skús znova.'); return; }
-    rows.forEach(x => { x.exported = true; }); save(); renderList(); toast(`Skopírovaných ${rows.length} bločkov. Vlož ich v Pockete.`);
+    if (!ok) { toast('Kopírovanie zlyhalo. Skús znova.'); return false; }
+    rows.forEach(x => { x.exported = true; }); save(); renderList(); toast(`Skopírovaných ${rows.length} bločkov. Vlož ich v Pockete.`); return true;
   }
   $('copyNew').onclick = () => copy(false); $('copyAll').onclick = () => copy(true);
+  $('sendP').onclick = async () => { if (await copy(false)) setTimeout(() => { location.href = 'pocketa/index.html#bloky'; }, 700); };
 
   // kamera
   let stream = null, raf = 0, busy = false;
